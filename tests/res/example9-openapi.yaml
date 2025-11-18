@@ -1,0 +1,171 @@
+openapi: 3.0.0
+info:
+  version: 1.0.0
+  title: Swagger Petstore
+  license:
+    name: MIT
+servers:
+  - url: http://petstore.swagger.io/v1
+    description: Petstore server
+components:
+  headers:
+    current-page:
+      description: The current page of total pages this response represents.
+      example: '1'
+      style: simple
+      schema:
+        type: string
+      required: true
+    link:
+      description: First, Next, Prev, and Last pagination links
+      style: simple
+      schema:
+        type: string
+        format: csv
+      required: true
+    page-items:
+      description: The number of items in this response.
+      example: '25'
+      style: simple
+      schema:
+        type: string
+      required: true
+    total-count:
+      description: The number of items in the full result set.
+      example: '10234'
+      style: simple
+      schema:
+        type: string
+      required: true
+    total-pages:
+      description: The number of pages in the full result set.
+      example: '42'
+      style: simple
+      schema:
+        type: string
+      required: true
+paths:
+  /pets:
+    summary: Everything about pets
+    description: This is a sample server Petstore server.  You can find out more about Swagger at [http://swagger.io](http://swagger.io) or on [irc.freenode.net, #swagger](http://swagger.io/irc/).
+    parameters:
+      - name: X-Country
+        in: header
+        description: Country code.
+        required: false
+        schema:
+          type: string
+          default: PL
+    get:
+      summary: List all pets
+      operationId: listPets
+      tags:
+        - pets
+      parameters:
+        - name: limit
+          in: query
+          description: How many items to return at one time (max 100)
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 100
+      responses:
+        "200":
+          description: A paged array of pets
+          headers:
+            Page-Items:
+              $ref: '#/components/headers/page-items'
+            Current-Page:
+              $ref: '#/components/headers/current-page'
+            Total-Pages:
+              $ref: '#/components/headers/total-pages'
+            Total-Count:
+              $ref: '#/components/headers/total-count'
+            Link:
+              $ref: '#/components/headers/link'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pets"
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      summary: Create a pet
+      operationId: createPets
+      tags:
+        - pets
+      responses:
+        "201":
+          description: Null response
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /pets/{petId}:
+    get:
+      summary: Info for a specific pet
+      operationId: showPetById
+      tags:
+        - pets
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          description: The id of the pet to retrieve
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    Pet:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        tag:
+          type: string
+    Pets:
+      type: array
+      items:
+        $ref: "#/components/schemas/Pet"
+    PetsIds:
+      type: array
+      items:
+        type: integer
+        format: int64
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string

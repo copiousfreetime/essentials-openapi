@@ -330,3 +330,18 @@ def test_v3_markdown_yaml_plain_markdown(example_file):
     html = handler.write()
 
     compatible_str(html, expected_result)
+
+@pytest.mark.parametrize("example_file", ["example9"])
+def test_v3_markdown_yaml_header_ref(example_file):
+
+    example_file_name = f"{example_file}-openapi.yaml"
+
+    data = get_file_yaml(example_file_name)
+    #expected_result = get_resource_file_content(f"{example_file}-output-plain.md")
+
+    handler = OpenAPIV3DocumentationHandler(
+        data, source=get_resource_file_path(example_file_name), style="MARKDOWN"
+    )
+
+    html = handler.write()
+
